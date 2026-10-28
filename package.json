@@ -1,0 +1,34 @@
+{
+  "name": "@xuanye-zeng/arcade-core",
+  "version": "1.0.0",
+  "description": "Pure 2048 board logic: slide, merge, spawn and game-over checks.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "2048",
+    "game",
+    "board",
+    "puzzle"
+  ],
+  "author": "Xuanye Zeng",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xuanye-Zeng/arcade-core.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
+}
