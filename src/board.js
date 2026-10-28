@@ -61,3 +61,20 @@ export function fromRows(rows, direction) {
       throw new Error(`Unknown direction: ${direction}`);
   }
 }
+
+// Undoes the turn in toRows for a single cell, so a position inside a row maps
+// back to a position on the board.
+export function cellAt(rowIndex, columnIndex, direction, size) {
+  switch (direction) {
+    case 'left':
+      return { x: columnIndex, y: rowIndex };
+    case 'right':
+      return { x: size - 1 - columnIndex, y: rowIndex };
+    case 'up':
+      return { x: rowIndex, y: columnIndex };
+    case 'down':
+      return { x: rowIndex, y: size - 1 - columnIndex };
+    default:
+      throw new Error(`Unknown direction: ${direction}`);
+  }
+}

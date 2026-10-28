@@ -28,13 +28,14 @@ A direction is one of `'up'`, `'down'`, `'left'`, `'right'`.
 ## Usage
 
 ```js
-import { move, spawn, hasMoves, score, createBoard } from '@xuanye-zeng/arcade-core';
+import { move, spawn, hasMoves, canMove, score, createBoard } from '@xuanye-zeng/arcade-core';
 
 let board = spawn(spawn(createBoard()));
 
-const gained = score(board, 'left');
-board = move(board, 'left');
-board = spawn(board);
+if (canMove(board, 'left')) {
+  const gained = score(board, 'left');
+  board = spawn(move(board, 'left'));
+}
 
 if (!hasMoves(board)) console.log('game over');
 ```
@@ -54,6 +55,12 @@ move([[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
 
 Returns the points that move would earn: the total of every tile created by a
 merge. `2 2 4 4` sliding left makes a 4 and an 8, so it earns 12.
+
+### `canMove(board, direction)`
+
+`true` if that direction would change the board, `false` if nothing would move.
+Check this before a move: a move that changes nothing is not a move, so no tile
+should spawn.
 
 ### `spawn(board, rng)`
 
@@ -77,11 +84,20 @@ is over.
 
 The helper the three functions above are built on, exported because it is the
 easiest part to test. It takes one row, slides and merges it toward index 0, and
-returns `{ row, gained }`.
+returns the merged row, the points it earned, and where each tile came from.
 
 ```js
-slideRow([4, 4, 8, 0]); // { row: [8, 8, 0, 0], gained: 8 }
+slideRow([4, 4, 8, 0]);
+// { row: [8, 8, 0, 0], gained: 8, moves: [...] }
 ```
+
+### `moveTiles(board, direction)`
+
+`move`, `score` and the path of every tile in one pass: `{ board, gained, moves }`,
+where each entry in `moves` is `{ from, to, value, merged }` with `from` and `to`
+as `{ x, y }` cells. A renderer can use this to carry a tile's identity from one
+board to the next, which is what makes tiles slide instead of flicker. `merged`
+marks the tile that lands on top of another and disappears into it.
 
 ### `createBoard(size)`
 

@@ -1,6 +1,6 @@
 {
   "name": "@xuanye-zeng/arcade-core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pure 2048 board logic: slide, merge, spawn and game-over checks.",
   "type": "module",
   "main": "src/index.js",

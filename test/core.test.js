@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBoard, slideRow, hasMoves, move, score, spawn } from '../src/index.js';
+import { canMove, createBoard, slideRow, hasMoves, move, moveTiles, score, spawn } from '../src/index.js';
 
 test('a row merges each tile at most once', () => {
   assert.deepEqual(slideRow([2, 2, 2, 2]).row, [4, 4, 0, 0]);
@@ -77,4 +77,50 @@ test('hasMoves is false only when the board is locked', () => {
     [4, 2, 4, 2]
   ];
   assert.equal(hasMoves(open), true);
+});
+
+test('canMove rejects a direction that changes nothing', () => {
+  const board = [
+    [2, 4, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  assert.equal(canMove(board, 'left'), false);
+  assert.equal(canMove(board, 'right'), true);
+  assert.equal(canMove(board, 'up'), false);
+  assert.equal(canMove(board, 'down'), true);
+});
+
+test('moveTiles says where every tile went', () => {
+  const board = [
+    [0, 2, 0, 2],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const result = moveTiles(board, 'left');
+
+  assert.deepEqual(result.board[0], [4, 0, 0, 0]);
+  assert.equal(result.gained, 4);
+  assert.deepEqual(result.moves, [
+    { from: { x: 1, y: 0 }, to: { x: 0, y: 0 }, value: 2, merged: false },
+    { from: { x: 3, y: 0 }, to: { x: 0, y: 0 }, value: 2, merged: true }
+  ]);
+});
+
+test('moveTiles maps rows back for every direction', () => {
+  const board = [
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 8, 0]
+  ];
+
+  assert.deepEqual(moveTiles(board, 'up').moves, [
+    { from: { x: 2, y: 3 }, to: { x: 2, y: 0 }, value: 8, merged: false }
+  ]);
+  assert.deepEqual(moveTiles(board, 'right').moves, [
+    { from: { x: 2, y: 3 }, to: { x: 3, y: 3 }, value: 8, merged: false }
+  ]);
 });
