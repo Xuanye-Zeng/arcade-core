@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canMove, createBoard, slideRow, hasMoves, move, moveTiles, score, spawn } from '../src/index.js';
+import { canMove, createBoard, hasMoves, move, moveTiles, score, slideRow, spawn } from '../src/index.js';
 
 test('a row merges each tile at most once', () => {
   assert.deepEqual(slideRow([2, 2, 2, 2]).row, [4, 4, 0, 0]);
