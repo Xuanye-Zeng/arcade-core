@@ -66,3 +66,14 @@ export function moveTiles(board, direction) {
 }
 
 export { slideRow };
+
+export {
+  BATTLESHIP_SIZE,
+  FLEET,
+  createRandomBoard,
+  hideShips,
+  isGameComplete,
+  isSunk,
+  isValidShot,
+  updateBoard
+} from './battleship.js';
