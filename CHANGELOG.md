@@ -9,8 +9,8 @@
   tiles sliding; without them a renderer can only see the before and after.
 - `slideRow` now also returns `moves`, the per-row version of the same paths.
 - `score` stays. The assignment replaced it with `canMove` after it was already
-  written and published in 1.0.0, and the app still uses it to add up the points
-  a move earned, so removing it would have been a breaking change for nothing.
+  written and published in 1.0.0, and removing a published export would have
+  been a breaking change for anyone already using it.
 
 ## 1.0.0
 
