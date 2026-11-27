@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Added Battleship, alongside 2048 and without changing any 2048 export:
+  `createRandomBoard`, `isValidShot`, `updateBoard` and `isGameComplete`, plus
+  the `FLEET` and `BATTLESHIP_SIZE` constants.
+- Added `isSunk(board, name)`, so the app and the API agree on when a ship has
+  gone down.
+- Added `hideShips(board)`, which strips every ship that is still afloat. The
+  API runs the opponent's board through it before sending it anywhere.
+
 ## 1.1.0
 
 - Added `canMove(board, direction)`, which answers whether a direction would

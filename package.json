@@ -1,7 +1,7 @@
 {
   "name": "@xuanye-zeng/arcade-core",
-  "version": "1.1.0",
-  "description": "Pure 2048 board logic: slide, merge, spawn and game-over checks.",
+  "version": "1.2.0",
+  "description": "Game logic for 2048 and Battleship, as pure functions.",
   "type": "module",
   "main": "src/index.js",
   "exports": {
@@ -17,6 +17,7 @@
   },
   "keywords": [
     "2048",
+    "battleship",
     "game",
     "board",
     "puzzle"
