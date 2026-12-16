@@ -271,6 +271,11 @@ import type { ClientMessage, ServerMessage } from '@xuanye-zeng/arcade-core';
 typed with one entry per message type, so a new message without a parser
 won't compile.
 
+Besides the game messages, the protocol covers spectators (`watch`, which
+needs no ticket and gets the room with every hand hidden) and the `/chat` room
+(`chat_join`, `chat_send`, `chat_history`, `chat_message`). Chat text is
+trimmed and capped at `CHAT_MAX_LENGTH` (500) characters.
+
 The full list of messages is in the `arcade-api` README.
 
 ## Development

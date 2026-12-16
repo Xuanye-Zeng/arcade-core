@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.0
+
+Only additions, so apps on `^1.3.0` pick this up without code changes.
+
+- Spectators: a `watch` client message that needs no ticket. `RoomView.you`
+  is now `number | null`, with `null` meaning "watching". `playerView(game,
+  null)` already returned no dice, so nothing hidden can reach a spectator.
+- The `/chat` room: `chat_join` and `chat_send` client messages, the
+  `chat_history` and `chat_message` server messages, the `ChatMessage` type,
+  and the `CHAT_MAX_LENGTH` and `CHAT_HISTORY_LIMIT` constants.
+  `parseClientMessage` trims chat text and refuses empty or overlong messages.
+- A `rate_limited` error code, for chat messages sent too quickly.
+- HTTP types for the high score page (`HighScore`, `HighScores`) and an
+  optional `live` list of games in progress on `DiceLists`.
+
+An app that upgrades and has an exhaustive `switch` over `ClientMessage` or
+`ServerMessage` gets a compile error at that switch until it handles the new
+types. At runtime nothing breaks: an older browser never sends the new
+messages and ignores server message types it doesn't know.
+
 ## 1.3.0
 
 - Rewritten in TypeScript. The package now ships `dist/` with `.d.ts` files

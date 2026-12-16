@@ -1,4 +1,4 @@
-// Socket messages for Liar's Dice. Shared by the API and the frontend.
+// Socket messages for Liar's Dice and the chat room. Shared by the API and the frontend.
 
 import { isFace, type Bid, type DiceGameView } from './liars-dice.js';
 
@@ -10,7 +10,12 @@ export type ClientMessage =
   | { type: 'start'; payload: Empty }
   | { type: 'bid'; payload: Bid }
   | { type: 'challenge'; payload: Empty }
-  | { type: 'leave'; payload: Empty };
+  | { type: 'leave'; payload: Empty }
+  // Spectators: no ticket needed. Gets the room with every hand hidden.
+  | { type: 'watch'; payload: { code: string } }
+  // The /chat room (needs a ticket).
+  | { type: 'chat_join'; payload: Empty }
+  | { type: 'chat_send'; payload: { text: string } };
 
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 
@@ -26,7 +31,8 @@ export interface RoomView {
   code: string;
   status: RoomStatus;
   members: Member[];
-  you: number;
+  // null for a spectator
+  you: number | null;
   game: DiceGameView | null;
   // server time (ms)
   nextRoundAt: number | null;
@@ -42,12 +48,28 @@ export type ErrorCode =
   | 'room_full'
   | 'not_in_room'
   | 'too_few_players'
-  | 'illegal_move';
+  | 'illegal_move'
+  | 'rate_limited';
+
+export interface ChatMessage {
+  id: number;
+  userId: number;
+  username: string;
+  text: string;
+  // ISO timestamp
+  sentAt: string;
+}
+
+export const CHAT_MAX_LENGTH = 500;
+// how many old messages someone gets when they open /chat
+export const CHAT_HISTORY_LIMIT = 50;
 
 export type ServerMessage =
   | { type: 'ready'; payload: { userId: number; username: string } }
   | { type: 'room'; payload: RoomView }
-  | { type: 'error'; payload: { code: ErrorCode; message: string } };
+  | { type: 'error'; payload: { code: ErrorCode; message: string } }
+  | { type: 'chat_history'; payload: { messages: ChatMessage[] } }
+  | { type: 'chat_message'; payload: ChatMessage };
 
 export type ClientMessageType = ClientMessage['type'];
 export type ServerMessageType = ServerMessage['type'];
@@ -86,7 +108,17 @@ const clientParsers: ClientParsers = {
       ? { type: 'bid', payload: { quantity: payload.quantity, face: payload.face } }
       : null,
   challenge: () => ({ type: 'challenge', payload: {} }),
-  leave: () => ({ type: 'leave', payload: {} })
+  leave: () => ({ type: 'leave', payload: {} }),
+  watch: (payload) =>
+    isRecord(payload) && typeof payload.code === 'string' && isRoomCode(payload.code.toUpperCase())
+      ? { type: 'watch', payload: { code: payload.code.toUpperCase() } }
+      : null,
+  chat_join: () => ({ type: 'chat_join', payload: {} }),
+  chat_send: (payload) => {
+    if (!isRecord(payload) || typeof payload.text !== 'string') return null;
+    const text = payload.text.trim();
+    return text.length > 0 && text.length <= CHAT_MAX_LENGTH ? { type: 'chat_send', payload: { text } } : null;
+  }
 };
 
 function isClientType(type: string): type is ClientMessageType {
@@ -99,7 +131,13 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   return clientParsers[raw.type](raw.payload);
 }
 
-const serverTypes: { [T in ServerMessageType]: true } = { ready: true, room: true, error: true };
+const serverTypes: { [T in ServerMessageType]: true } = {
+  ready: true,
+  room: true,
+  error: true,
+  chat_history: true,
+  chat_message: true
+};
 
 // Only checks the type; payloads come from our own server.
 export function parseServerMessage(raw: unknown): ServerMessage | null {

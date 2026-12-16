@@ -129,6 +129,8 @@ export type {
 } from './liars-dice.js';
 
 export {
+  CHAT_HISTORY_LIMIT,
+  CHAT_MAX_LENGTH,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   isRoomCode,
@@ -136,6 +138,7 @@ export {
   parseServerMessage
 } from './protocol.js';
 export type {
+  ChatMessage,
   ClientMessage,
   ClientMessageType,
   Empty,
@@ -159,6 +162,8 @@ export type {
   DiceGameRecord,
   DiceLists,
   DiceRecordPlayer,
+  HighScore,
+  HighScores,
   LastShot,
   RoomLookup,
   RoomPlayer,

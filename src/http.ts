@@ -99,6 +99,8 @@ export type RoomLookup = { room: RoomSummary } | { record: DiceGameRecord };
 
 export interface DiceLists {
   open: RoomSummary[];
+  // games in progress that anyone can watch (added in 1.4.0)
+  live?: RoomSummary[];
   mine: DiceGameRecord[];
   recent: DiceGameRecord[];
 }
@@ -106,4 +108,17 @@ export interface DiceLists {
 export interface SocketTicket {
   ticket: string;
   expiresIn: number;
+}
+
+// /high-score: Liar's Dice wins, most first. Abandoned games don't count.
+export interface HighScore {
+  id: number;
+  username: string;
+  hasAvatar: boolean;
+  wins: number;
+  played: number;
+}
+
+export interface HighScores {
+  players: HighScore[];
 }
