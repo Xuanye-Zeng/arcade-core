@@ -1,11 +1,23 @@
-export function slideRow(row) {
-  const tiles = [];
+export interface RowMove {
+  from: number;
+  to: number;
+  merged: boolean;
+}
+
+export interface SlideResult {
+  row: number[];
+  gained: number;
+  moves: RowMove[];
+}
+
+export function slideRow(row: number[]): SlideResult {
+  const tiles: { value: number; index: number }[] = [];
   row.forEach((value, index) => {
     if (value !== 0) tiles.push({ value, index });
   });
 
-  const fused = [];
-  const moves = [];
+  const fused: number[] = [];
+  const moves: RowMove[] = [];
   let gained = 0;
 
   for (let i = 0; i < tiles.length; i += 1) {

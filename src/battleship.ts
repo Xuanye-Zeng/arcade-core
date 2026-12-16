@@ -3,10 +3,23 @@
 // (or null for open water) and `shot` is null until someone fires at it, then
 // 'hit' or 'miss'.
 
+import type { Cell } from './board.js';
+import type { Random } from './random.js';
+
+export type ShipName = 'carrier' | 'battleship' | 'cruiser' | 'submarine' | 'destroyer';
+export type Shot = 'hit' | 'miss';
+
+export interface Square {
+  ship: ShipName | null;
+  shot: Shot | null;
+}
+
+export type SeaBoard = Square[][];
+
 export const BATTLESHIP_SIZE = 10;
 
 // Placed in this order, biggest first, so the long ships still have room.
-export const FLEET = [
+export const FLEET: readonly { name: ShipName; length: number }[] = [
   { name: 'carrier', length: 5 },
   { name: 'battleship', length: 4 },
   { name: 'cruiser', length: 3 },
@@ -14,24 +27,24 @@ export const FLEET = [
   { name: 'destroyer', length: 2 }
 ];
 
-function emptySea() {
+function emptySea(): SeaBoard {
   return Array.from({ length: BATTLESHIP_SIZE }, () =>
-    Array.from({ length: BATTLESHIP_SIZE }, () => ({ ship: null, shot: null }))
+    Array.from({ length: BATTLESHIP_SIZE }, (): Square => ({ ship: null, shot: null }))
   );
 }
 
-function copySea(board) {
+function copySea(board: SeaBoard): SeaBoard {
   return board.map((row) => row.map((square) => ({ ...square })));
 }
 
-function shipSquares(x, y, length, vertical) {
+function shipSquares(x: number, y: number, length: number, vertical: boolean): Cell[] {
   return Array.from({ length }, (_, i) => (vertical ? { x, y: y + i } : { x: x + i, y }));
 }
 
 // Every spot a ship of this length could go without leaving the board or
 // touching a ship that is already there.
-function openSpots(board, length) {
-  const spots = [];
+function openSpots(board: SeaBoard, length: number): Cell[][] {
+  const spots: Cell[][] = [];
   for (const vertical of [false, true]) {
     for (let y = 0; y < BATTLESHIP_SIZE; y += 1) {
       for (let x = 0; x < BATTLESHIP_SIZE; x += 1) {
@@ -48,7 +61,7 @@ function openSpots(board, length) {
 
 // Picks from the list of legal spots instead of guessing and retrying, so it
 // calls `random` exactly once per ship and a fixed `random` can never loop.
-export function createRandomBoard(random = Math.random) {
+export function createRandomBoard(random: Random = Math.random): SeaBoard {
   const board = emptySea();
 
   for (const ship of FLEET) {
@@ -62,7 +75,9 @@ export function createRandomBoard(random = Math.random) {
   return board;
 }
 
-export function isValidShot(board, x, y) {
+// x and y usually come out of a JSON body, so this checks they are really
+// integers instead of trusting the type.
+export function isValidShot(board: SeaBoard, x: number, y: number): boolean {
   if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
   if (y < 0 || y >= board.length || x < 0 || x >= board[y].length) return false;
   return board[y][x].shot === null;
@@ -70,7 +85,7 @@ export function isValidShot(board, x, y) {
 
 // An invalid shot (off the board, or a square already fired at) gives back
 // an equal board, so check isValidShot first if you need to know.
-export function updateBoard(board, x, y) {
+export function updateBoard(board: SeaBoard, x: number, y: number): SeaBoard {
   const next = copySea(board);
   if (!isValidShot(board, x, y)) return next;
 
@@ -81,21 +96,21 @@ export function updateBoard(board, x, y) {
 
 // A ship with no squares on the board is not sunk. That matters for a board
 // run through hideShips, where ships still afloat have no squares at all.
-export function isSunk(board, name) {
+export function isSunk(board: SeaBoard, name: ShipName): boolean {
   const squares = board.flat().filter((square) => square.ship === name);
   return squares.length > 0 && squares.every((square) => square.shot === 'hit');
 }
 
-export function isGameComplete(board) {
+export function isGameComplete(board: SeaBoard): boolean {
   return FLEET.every((ship) => isSunk(board, ship.name));
 }
 
 // What the other player is allowed to see: every shot, but a ship's name only
 // once the whole ship has gone down.
-export function hideShips(board) {
+export function hideShips(board: SeaBoard): SeaBoard {
   const sunk = new Set(FLEET.map((ship) => ship.name).filter((name) => isSunk(board, name)));
 
   return board.map((row) =>
-    row.map(({ ship, shot }) => ({ ship: sunk.has(ship) ? ship : null, shot }))
+    row.map(({ ship, shot }) => ({ ship: ship !== null && sunk.has(ship) ? ship : null, shot }))
   );
 }

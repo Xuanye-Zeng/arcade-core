@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+- Rewritten in TypeScript. The package now ships `dist/` with `.d.ts` files
+  next to the JavaScript. Every 2048 and Battleship export is unchanged, so
+  code using 1.2.0 keeps working.
+- Added Liar's Dice: `rollDice`, `isHigherBid`, `countMatching` and
+  `resolveChallenge`, plus `createDiceGame`, `placeBid`, `challenge`,
+  `nextRound`, `forfeit`, `playerView` and `standings` for a whole game.
+- Added the Liar's Dice socket protocol: the `ClientMessage` and
+  `ServerMessage` unions, `RoomView`, and `parseClientMessage` for checking
+  what comes in over the socket.
+
 ## 1.2.0
 
 - Added Battleship, alongside 2048 and without changing any 2048 export:

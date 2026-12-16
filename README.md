@@ -1,12 +1,12 @@
 # @xuanye-zeng/arcade-core
 
-The game logic for 2048 and Battleship, as pure functions. No Svelte, no DOM,
-no globals. It runs anywhere Node or a browser runs, and it never changes the
-board you pass in.
+The game logic for 2048, Battleship and Liar's Dice, as pure functions. No
+Svelte, no DOM, no Node, no globals, and it never changes the board or game you
+pass in.
 
-The Arcade uses it in two places: the SvelteKit app and the API server behind
-Battleship both import the same functions, so they can't disagree about the
-rules.
+The SvelteKit app and the API both import it, so they share the rules. Since
+1.3.0 it's written in TypeScript, ships `.d.ts` files, and also holds the
+Liar's Dice socket message types.
 
 ## Install
 
@@ -194,11 +194,97 @@ set to `null` on every square whose ship is still afloat. Sunk ships keep their
 names, so both players can see what went down. `isValidShot`, `isSunk` and
 `isGameComplete` all give the right answer on the result.
 
-## Tests
+## Liar's Dice
+
+### Rules this package enforces
+
+Liar's Dice has a lot of house rules. This is the set The Arcade uses:
+
+- 3 to 6 players, five dice each, rolled in secret at the start of every round.
+- **Ones are wild.** They count toward every face, so nobody bids on ones: a
+  bid is a quantity and a face from 2 to 6.
+- A bid has to raise the last one: more dice of any face, or the same number
+  of dice with a higher face. It can't name more dice than are on the table.
+- On your turn you can challenge the last bid instead. Every die is revealed.
+  If the table has at least as many as the bid said (ones included), the bid
+  stands and the challenger loses a die. Otherwise the bidder loses one.
+- The loser starts the next round, or the next player if the loser just went out.
+- A player with no dice is out. The last player holding dice wins.
+
+### The four required functions
+
+```js
+import { rollDice, isHigherBid, countMatching, resolveChallenge } from '@xuanye-zeng/arcade-core';
+
+rollDice(5, Math.random);                                  // [3, 1, 6, 6, 2]
+isHigherBid({ quantity: 3, face: 4 }, { quantity: 3, face: 2 }); // true
+countMatching([1, 4, 4, 2, 6], 4);                         // 3, the 1 is wild
+resolveChallenge({ quantity: 4, face: 4 }, [1, 4, 4, 2, 6]);    // { count: 3, bidStands: false }
+```
+
+`rollDice(count, random)` takes the same kind of `random` as `spawn`. Pass a
+fixed function in a test and the roll is fixed too.
+
+`isHigherBid(bid, previousBid)` is `true` for any valid opening bid when
+`previousBid` is `null`.
+
+### A whole game
+
+The rest of the rules are functions on a `DiceGame` object. Each one returns a
+new game and leaves the old one alone. The moves a player makes return an
+`Outcome`: `{ ok: true, game }`, or `{ ok: false, reason }` with a sentence the
+server can send straight back.
+
+```js
+let game = createDiceGame([{ id: 1, name: 'ann' }, { id: 2, name: 'bo' }, { id: 3, name: 'cy' }]);
+
+const bid = placeBid(game, 1, { quantity: 2, face: 5 });
+if (bid.ok) game = bid.game;
+
+const call = challenge(game, 2);   // game.phase is now 'reveal' (or 'finished')
+if (call.ok) game = nextRound(call.game);
+
+playerView(game, 2);               // what player 2 is allowed to see
+```
+
+| Function | What it does |
+| --- | --- |
+| `createDiceGame(players, random)` | Seats 3 to 6 players and rolls everyone's first hand. |
+| `placeBid(game, playerId, bid)` | Checks the turn, the raise and the table limit. |
+| `challenge(game, playerId)` | Reveals, takes a die from the loser, and ends the game if one player is left. |
+| `nextRound(game, random)` | After a reveal: everyone rolls again and the loser goes first. |
+| `forfeit(game, playerId, random)` | Takes a player out (they left or never came back) and restarts the round. |
+| `playerView(game, viewerId)` | The viewer's own dice and a count for everyone else. The server only ever sends this. |
+| `standings(game)` | Player ids from first place to last. |
+
+## The socket protocol
+
+`ClientMessage` and `ServerMessage` are unions, each variant marked by its
+`type`. Every message is `{ type, payload }`.
+
+```ts
+import type { ClientMessage, ServerMessage } from '@xuanye-zeng/arcade-core';
+```
+
+`parseClientMessage(raw)` checks parsed JSON at runtime and returns a
+`ClientMessage` with only the expected fields, or `null`. Its parser table is
+typed with one entry per message type, so a new message without a parser
+won't compile.
+
+The full list of messages is in the `arcade-api` README.
+
+## Development
 
 ```sh
-npm test
+npm install
+npm test          # every test, run straight from the TypeScript source
+npm run check     # tsc --noEmit, on the source and the tests
+npm run build     # dist/ with .js and .d.ts files
+npm publish       # builds first (prepack)
 ```
+
+`tsconfig.build.json` leaves out the Node types and the DOM lib, so `src/`
+can't use `process`, `Buffer` or `document`.
 
 ## License
 

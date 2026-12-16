@@ -1,0 +1,12 @@
+{
+  // No Node types or DOM lib here, so src/ can't use process, Buffer or document.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

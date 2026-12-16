@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  type SeaBoard,
+  type ShipName,
   BATTLESHIP_SIZE,
   FLEET,
   createRandomBoard,
@@ -11,10 +13,16 @@ import {
   updateBoard
 } from '../src/index.js';
 
-const LETTERS = { C: 'carrier', B: 'battleship', R: 'cruiser', S: 'submarine', D: 'destroyer' };
+const LETTERS: Record<string, ShipName> = {
+  C: 'carrier',
+  B: 'battleship',
+  R: 'cruiser',
+  S: 'submarine',
+  D: 'destroyer'
+};
 
 // Builds a board from ten strings, one letter per square ('.' is water).
-function drawBoard(rows) {
+function drawBoard(rows: string[]): SeaBoard {
   return rows.map((line) =>
     [...line].map((letter) => ({ ship: LETTERS[letter] ?? null, shot: null }))
   );
@@ -33,12 +41,12 @@ const FIXED = drawBoard([
   '..........'
 ]);
 
-function fireAll(board, squares) {
+function fireAll(board: SeaBoard, squares: number[][]): SeaBoard {
   return squares.reduce((current, [x, y]) => updateBoard(current, x, y), board);
 }
 
-function squaresOf(board, name) {
-  const found = [];
+function squaresOf(board: SeaBoard, name: ShipName) {
+  const found: { x: number; y: number }[] = [];
   board.forEach((row, y) =>
     row.forEach((square, x) => {
       if (square.ship === name) found.push({ x, y });
@@ -48,7 +56,7 @@ function squaresOf(board, name) {
 }
 
 // Same rng as the 2048 seed games, so a failing board can be reproduced.
-function mulberry32(seed) {
+function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -115,6 +123,7 @@ test('isValidShot accepts untouched squares on the board only', () => {
   assert.equal(isValidShot(FIXED, 10, 0), false);
   assert.equal(isValidShot(FIXED, 0, -1), false);
   assert.equal(isValidShot(FIXED, 1.5, 2), false);
+  // @ts-expect-error: a string straight out of a JSON body
   assert.equal(isValidShot(FIXED, '3', 2), false);
 
   const shot = updateBoard(FIXED, 3, 3);

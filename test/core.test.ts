@@ -53,7 +53,7 @@ test('score counts every tile created by a move', () => {
 test('spawn fills one empty cell and takes a seeded rng', () => {
   const board = createBoard();
   const values = [0, 0.95];
-  const next = spawn(board, () => values.shift());
+  const next = spawn(board, () => values.shift() ?? 0);
 
   assert.equal(next[0][0], 4);
   assert.equal(next.flat().filter((value) => value !== 0).length, 1);
